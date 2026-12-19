@@ -1,0 +1,31 @@
+/* Write your T-SQL query statement below */
+
+SELECT
+    t.request_at AS Day,
+
+    CAST(
+        ROUND(
+            SUM(
+                CASE
+                    WHEN t.status = 'completed' THEN 0
+                    ELSE 1
+                END
+            ) * 1.0 / COUNT(*),
+            2
+        ) AS DECIMAL(10,2)
+    ) AS [Cancellation Rate]
+
+FROM Trips t
+
+JOIN Users c
+    ON t.client_id = c.users_id
+
+JOIN Users d
+    ON t.driver_id = d.users_id
+
+WHERE
+    c.banned = 'No'
+    AND d.banned = 'No'
+    AND t.request_at BETWEEN '2013-10-01' AND '2013-10-03'
+
+GROUP BY t.request_at;
